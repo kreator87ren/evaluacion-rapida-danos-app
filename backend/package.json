@@ -1,0 +1,11 @@
+{
+  "name": "evaluacion-rapida-danos-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API REST para Evaluación Rápida de Daños en campo (Node.js + SQLite)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

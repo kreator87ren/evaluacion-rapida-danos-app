@@ -1,0 +1,10 @@
+{
+  "name": "evaluacion-rapida-danos-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend mobile-first para Evaluación Rápida de Daños en campo",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
