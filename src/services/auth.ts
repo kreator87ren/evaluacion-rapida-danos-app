@@ -84,37 +84,64 @@ function limpiarSesionLocal(): void {
   }
 }
 
+/** Extrae código HTTP y mensaje real incluso cuando gotrue-js los envuelve en err.cause. */
+function extraerDetalleErrorAuth(err: unknown): { status?: number; texto: string } {
+  const e = err as any;
+  const cause = e?.cause;
+  const status: number | undefined =
+    typeof e?.status === 'number'
+      ? e.status
+      : typeof cause?.status === 'number'
+        ? cause.status
+        : undefined;
+
+  const candidatos = [
+    cause?.json?.error_description,
+    cause?.json?.msg,
+    cause?.json?.error,
+    cause?.message,
+    e?.message,
+  ];
+  const texto = candidatos.find((c) => typeof c === 'string' && c.trim().length > 0)?.trim() || '';
+  return { status, texto };
+}
+
 /** Traduce errores comunes de Netlify Identity / GoTrue a mensajes claros en español. */
 export function traducirErrorAuth(err: unknown): string {
-  const raw = err instanceof Error ? err.message : String(err || '');
+  const { status, texto: raw } = extraerDetalleErrorAuth(err);
   const lower = raw.toLowerCase();
 
+  if (status === 404 || lower.includes('404') || lower.includes('not found') || lower.includes('identity is not available')) {
+    const esLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (esLocal) {
+      return 'Netlify Identity solo funciona en el sitio desplegado en Netlify (HTTPS), no en localhost.';
+    }
+    return 'Netlify Identity aún no está activado en este sitio (HTTP 404). Actívalo en app.netlify.com/projects/jovial-stardust-00a1a8/identity → Enable Identity.';
+  }
   if (lower.includes('invalid login credentials') || lower.includes('invalid_grant') || lower.includes('no user found')) {
     return 'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
   }
   if (lower.includes('email not confirmed')) {
     return 'Tu correo aún no está confirmado. Revisa tu bandeja de entrada y abre el enlace de confirmación.';
   }
-  if (lower.includes('already registered') || lower.includes('user already exists')) {
+  if (lower.includes('already registered') || lower.includes('user already exists') || lower.includes('a user with this email')) {
     return 'Ya existe una cuenta registrada con ese correo electrónico. Prueba iniciar sesión.';
   }
-  if (lower.includes('signups not allowed') || lower.includes('signup is disabled')) {
-    return 'El registro abierto está desactivado en Netlify Identity. Solicita una invitación al administrador.';
+  if (lower.includes('signups not allowed') || lower.includes('signup is disabled') || lower.includes('signups not enabled')) {
+    return 'El registro abierto está desactivado en Netlify Identity. Actívalo en Registration → Open o solicita una invitación.';
   }
   if (lower.includes('password should be at least') || lower.includes('at least 6')) {
     return 'La contraseña debe tener al menos 6 caracteres.';
   }
-  if (lower.includes('404') || lower.includes('not found') || lower.includes('identity is not available')) {
-    const esLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (esLocal) {
-      return 'Netlify Identity solo funciona en el sitio desplegado en Netlify (HTTPS), no en localhost.';
-    }
-    return 'Netlify Identity no está habilitado todavía en este proyecto. Actívalo en app.netlify.com → Identity → Enable Identity.';
-  }
   if (!navigator.onLine || lower.includes('failed to fetch') || lower.includes('networkerror')) {
     return 'Sin conexión a internet. Necesitas señal para iniciar sesión o crear cuenta por primera vez.';
   }
-  return raw || 'Ocurrió un error al autenticar. Intenta nuevamente.';
+  if (raw) {
+    return status ? `${raw} (HTTP ${status})` : raw;
+  }
+  return status
+    ? `Error de autenticación (HTTP ${status}). Verifica la configuración de Netlify Identity.`
+    : 'Ocurrió un error al autenticar. Intenta nuevamente.';
 }
 
 /**
