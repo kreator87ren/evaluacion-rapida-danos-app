@@ -1,14 +1,10 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  publish = "dist"
+  publish = "."
   command = "npm run build"
 
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-
-# Evita que el navegador o CDN retengan una versión vieja del Service Worker
+# Evita que el navegador/CDN retenga una versión vieja del Service Worker
 # o del manifest cuando publiques cambios nuevos.
 [[headers]]
   for = "/sw.js"

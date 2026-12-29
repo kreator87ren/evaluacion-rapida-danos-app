@@ -1,6 +1,4 @@
 node_modules/
 .netlify/
-dist/
-data/
 .DS_Store
 *.log

@@ -1,18 +1,13 @@
 {
   "name": "funvisis-evaluacion-rapida-pwa",
-  "version": "2.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Evaluación Rápida de Daños — FUNVISIS. App Full Stack mobile-first (Frontend TypeScript + API REST en Netlify Functions + persistencia Netlify Blobs / JSON local).",
+  "description": "Evaluación Rápida de Daños en Edificaciones — FUNVISIS (FUN-001-2022, v. 02-05-2022). PWA offline-first, 100% TypeScript sin dependencias de runtime.",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "serve": "node _devserver.mjs",
-    "dev": "node scripts/build.mjs && node _devserver.mjs"
-  },
-  "dependencies": {
-    "@netlify/blobs": "^11.1.15",
-    "@netlify/functions": "^7.1.1"
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "serve": "node _devserver.cjs"
   },
   "devDependencies": {
     "typescript": "^5.4.0"
