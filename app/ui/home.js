@@ -29,9 +29,9 @@ function confirmarEliminarInspeccion(item, alConfirmar) {
     document.body.appendChild(overlay);
 }
 /** Pantalla inicial: lista de inspecciones guardadas offline + nueva inspección. */
-export async function renderHome(contenedor, alAbrirWizard) {
+export async function renderHome(contenedor, alAbrirWizard, usuario, alCerrarSesion, aviso) {
     const inspecciones = await listarInspecciones().catch(() => []);
-    const recargar = () => renderHome(contenedor, alAbrirWizard);
+    const recargar = () => renderHome(contenedor, alAbrirWizard, usuario, alCerrarSesion);
     const lista = inspecciones.length === 0
         ? h('p', { class: 'text-center text-slate-400 mt-10' }, ['Aún no hay inspecciones guardadas en este dispositivo.'])
         : h('div', { class: 'flex flex-col gap-2.5' }, inspecciones.map((item) => {
@@ -74,10 +74,32 @@ export async function renderHome(contenedor, alAbrirWizard) {
         h('h1', {}, ['Evaluación Rápida de Daños']),
         h('p', {}, ['DEPARTAMENTO DE INGENIERÍA SÍSMICA']),
     ]);
+    const barraUsuario = usuario
+        ? h('div', { class: 'flex items-center justify-between gap-2 px-5 py-2.5 bg-slate-50 border-b border-slate-100' }, [
+            h('div', { class: 'min-w-0' }, [
+                h('p', { class: 'text-xs font-extrabold text-slate-700 truncate' }, [usuario.nombre]),
+                h('p', { class: 'text-[11px] text-slate-400 truncate' }, [
+                    usuario.offline ? `${usuario.email} · Sesión offline` : usuario.email,
+                ]),
+            ]),
+            alCerrarSesion
+                ? h('button', {
+                    type: 'button',
+                    class: 'flex-shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 font-bold text-xs transition',
+                    onclick: alCerrarSesion,
+                }, ['Salir'])
+                : '',
+        ])
+        : '';
+    const bannerAviso = aviso
+        ? h('div', { class: 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 mb-4' }, [aviso])
+        : '';
     const pagina = h('div', {}, [
         cintillo,
         hero,
+        barraUsuario,
         h('div', { class: 'p-5' }, [
+            bannerAviso,
             h('button', {
                 type: 'button',
                 class: `w-full bg-[${COLOR_NARANJA}] hover:bg-[#EA580C] text-white font-extrabold py-3.5 rounded-full mb-5`,

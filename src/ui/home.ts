@@ -4,6 +4,7 @@ import { listarInspecciones, obtenerInspeccion, eliminarInspeccion } from '../st
 import { COLORES_ETIQUETA } from '../logic/constants.js';
 import { COLOR_NARANJA } from './components/tarjeta.js';
 import type { Inspeccion } from '../types/inspeccion.js';
+import type { UsuarioSesion } from '../services/auth.js';
 
 /** Modal de confirmación antes de borrar una inspección definitivamente. */
 function confirmarEliminarInspeccion(item: Inspeccion, alConfirmar: () => void): void {
@@ -36,10 +37,16 @@ function confirmarEliminarInspeccion(item: Inspeccion, alConfirmar: () => void):
 }
 
 /** Pantalla inicial: lista de inspecciones guardadas offline + nueva inspección. */
-export async function renderHome(contenedor: HTMLElement, alAbrirWizard: () => void): Promise<void> {
+export async function renderHome(
+  contenedor: HTMLElement,
+  alAbrirWizard: () => void,
+  usuario?: UsuarioSesion | null,
+  alCerrarSesion?: () => void,
+  aviso?: string
+): Promise<void> {
   const inspecciones = await listarInspecciones().catch(() => []);
 
-  const recargar = () => renderHome(contenedor, alAbrirWizard);
+  const recargar = () => renderHome(contenedor, alAbrirWizard, usuario, alCerrarSesion);
 
   const lista =
     inspecciones.length === 0
@@ -100,10 +107,38 @@ export async function renderHome(contenedor: HTMLElement, alAbrirWizard: () => v
     h('p', {}, ['DEPARTAMENTO DE INGENIERÍA SÍSMICA']),
   ]);
 
+  const barraUsuario = usuario
+    ? h('div', { class: 'flex items-center justify-between gap-2 px-5 py-2.5 bg-slate-50 border-b border-slate-100' }, [
+        h('div', { class: 'min-w-0' }, [
+          h('p', { class: 'text-xs font-extrabold text-slate-700 truncate' }, [usuario.nombre]),
+          h('p', { class: 'text-[11px] text-slate-400 truncate' }, [
+            usuario.offline ? `${usuario.email} · Sesión offline` : usuario.email,
+          ]),
+        ]),
+        alCerrarSesion
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'flex-shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 font-bold text-xs transition',
+                onclick: alCerrarSesion,
+              },
+              ['Salir']
+            )
+          : '',
+      ])
+    : '';
+
+  const bannerAviso = aviso
+    ? h('div', { class: 'rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 mb-4' }, [aviso])
+    : '';
+
   const pagina = h('div', {}, [
     cintillo,
     hero,
+    barraUsuario,
     h('div', { class: 'p-5' }, [
+      bannerAviso,
       h(
         'button',
         {

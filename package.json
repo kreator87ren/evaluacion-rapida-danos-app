@@ -5,11 +5,15 @@
   "type": "module",
   "description": "Evaluación Rápida de Daños en Edificaciones — FUNVISIS (FUN-001-2022, v. 02-05-2022). PWA offline-first, 100% TypeScript sin dependencias de runtime.",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs",
     "watch": "tsc -p tsconfig.json --watch",
     "serve": "node _devserver.cjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "@netlify/identity": "^2.0.1"
   }
 }
