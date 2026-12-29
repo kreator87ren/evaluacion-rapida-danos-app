@@ -47,8 +47,15 @@ export function renderAuthView(
   let email = '';
   let password = '';
   let confirmarPassword = '';
+  let verPassword = false;
+  let verConfirmar = false;
 
   const esLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+  const iconoOjo = (visible: boolean): string =>
+    visible
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 
   const render = () => {
     const cintillo = h('div', { class: 'fv-cintillo' }, [
@@ -131,6 +138,37 @@ export function renderAuthView(
 
     const claseInput =
       'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-orange-500 focus:outline-none';
+
+    const campoPassword = (
+      label: string,
+      valor: string,
+      visible: boolean,
+      onToggle: () => void,
+      autocomplete: string,
+      placeholder: string,
+      onChange: (nuevoValor: string) => void
+    ) =>
+      campo(
+        label,
+        h('div', { class: 'relative' }, [
+          h('input', {
+            type: visible ? 'text' : 'password',
+            value: valor,
+            autocomplete,
+            placeholder,
+            class: `${claseInput} pr-11`,
+            oninput: (ev: Event) => onChange((ev.target as HTMLInputElement).value),
+          }),
+          h('button', {
+            type: 'button',
+            'aria-label': visible ? 'Ocultar contraseña' : 'Mostrar contraseña',
+            title: visible ? 'Ocultar contraseña' : 'Mostrar contraseña',
+            class: 'absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition',
+            html: iconoOjo(visible),
+            onclick: onToggle,
+          }),
+        ])
+      );
 
     const manejarSubmit = async (ev: Event) => {
       ev.preventDefault();
@@ -326,36 +364,38 @@ export function renderAuthView(
 
     if (modo === 'login' || modo === 'signup' || modo === 'invite' || modo === 'recovery') {
       campos.push(
-        campo(
+        campoPassword(
           modo === 'recovery' ? 'Nueva contraseña' : 'Contraseña',
-          h('input', {
-            type: 'password',
-            value: password,
-            autocomplete: modo === 'login' ? 'current-password' : 'new-password',
-            placeholder: 'Mínimo 6 caracteres',
-            class: claseInput,
-            oninput: (ev: Event) => {
-              password = (ev.target as HTMLInputElement).value;
-            },
-          })
+          password,
+          verPassword,
+          () => {
+            verPassword = !verPassword;
+            render();
+          },
+          modo === 'login' ? 'current-password' : 'new-password',
+          'Mínimo 6 caracteres',
+          (v) => {
+            password = v;
+          }
         )
       );
     }
 
     if (modo === 'signup' || modo === 'invite' || modo === 'recovery') {
       campos.push(
-        campo(
+        campoPassword(
           'Confirmar contraseña',
-          h('input', {
-            type: 'password',
-            value: confirmarPassword,
-            autocomplete: 'new-password',
-            placeholder: 'Repite la contraseña',
-            class: claseInput,
-            oninput: (ev: Event) => {
-              confirmarPassword = (ev.target as HTMLInputElement).value;
-            },
-          })
+          confirmarPassword,
+          verConfirmar,
+          () => {
+            verConfirmar = !verConfirmar;
+            render();
+          },
+          'new-password',
+          'Repite la contraseña',
+          (v) => {
+            confirmarPassword = v;
+          }
         )
       );
     }

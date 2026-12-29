@@ -6,7 +6,7 @@
  * necesita una vez — después corre localmente sin red); cualquier petición
  * nueva se cachea al vuelo la primera vez que se completa con éxito.
  */
-const CACHE_VERSION = 'funvisis-evr-v12';
+const CACHE_VERSION = 'funvisis-evr-v13';
 
 const APP_SHELL = [
   './',
