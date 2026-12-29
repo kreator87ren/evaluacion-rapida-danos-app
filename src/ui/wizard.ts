@@ -10,6 +10,7 @@ import { renderStep5, validarStep5 } from './steps/step5.js';
 import { renderStep6, validarStep6 } from './steps/step6.js';
 import { renderStep7 } from './steps/step7.js';
 import { COLOR_NARANJA, COLOR_AZUL, COLOR_TITULO } from './components/tarjeta.js';
+import { intentarSincronizarInspeccion } from '../services/cloudSync.js';
 
 const RENDER_PASO = [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5, renderStep6, renderStep7];
 
@@ -107,7 +108,17 @@ export function renderWizard(contenedor: HTMLElement, alSalir: () => void): () =
         return;
       }
       await store.cerrarInspeccionFinal();
-      alert('Inspección cerrada. Quedó guardada localmente en este dispositivo y lista para exportar/compartir.');
+      const cerrada = store.getState().inspeccion;
+      if (navigator.onLine) {
+        const res = await intentarSincronizarInspeccion(cerrada);
+        if (res.ok) {
+          alert('Inspección cerrada y sincronizada en la nube. Ya está visible para todo el equipo.');
+        } else {
+          alert(`Inspección cerrada y guardada en este dispositivo. No se pudo subir ahora (${res.error}); podrás sincronizarla desde el inicio.`);
+        }
+      } else {
+        alert('Inspección cerrada y guardada offline en este dispositivo. Cuando tengas señal, pulsa "Sincronizar" en el inicio.');
+      }
       alSalir();
     }
 

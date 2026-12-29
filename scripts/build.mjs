@@ -6,8 +6,9 @@ import { build as esbuild } from 'esbuild';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+const DIST = path.join(ROOT, 'dist');
 
-// 1. Compilar TypeScript (src/ -> app/) igual que siempre
+// 1. Compilar TypeScript (src/ -> app/)
 const tscBin = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
 execFileSync(process.execPath, [tscBin, '-p', path.join(ROOT, 'tsconfig.json')], {
   cwd: ROOT,
@@ -28,4 +29,22 @@ await esbuild({
   outfile: path.join(vendorDir, 'netlify-identity.js'),
 });
 
-console.log('Build completado: app/ + app/vendor/netlify-identity.js');
+// 3. Armar directorio de publicación limpio dist/ (manteniendo netlify/functions fuera del CDN público)
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+
+for (const archivo of ['index.html', 'manifest.webmanifest', 'sw.js']) {
+  const origen = path.join(ROOT, archivo);
+  if (fs.existsSync(origen)) {
+    fs.copyFileSync(origen, path.join(DIST, archivo));
+  }
+}
+
+for (const carpeta of ['app', 'icons', 'assets']) {
+  const origen = path.join(ROOT, carpeta);
+  if (fs.existsSync(origen)) {
+    fs.cpSync(origen, path.join(DIST, carpeta), { recursive: true });
+  }
+}
+
+console.log('Build completado: app/ + app/vendor/netlify-identity.js + dist/');

@@ -6,7 +6,7 @@
  * necesita una vez — después corre localmente sin red); cualquier petición
  * nueva se cachea al vuelo la primera vez que se completa con éxito.
  */
-const CACHE_VERSION = 'funvisis-evr-v14';
+const CACHE_VERSION = 'funvisis-evr-v15';
 
 const APP_SHELL = [
   './',
@@ -18,6 +18,7 @@ const APP_SHELL = [
   './app/main.js',
   './app/vendor/netlify-identity.js',
   './app/services/auth.js',
+  './app/services/cloudSync.js',
   './app/ui/authView.js',
   './app/types/inspeccion.js',
   './app/logic/riesgoEngine.js',
@@ -77,8 +78,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Nunca cachear endpoints de autenticación de Netlify Identity
-  if (url.pathname.startsWith('/.netlify/identity')) return;
+  // Nunca cachear endpoints de autenticación ni la API REST de sincronización
+  if (url.pathname.startsWith('/.netlify/identity') || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     caches.match(request).then((cacheada) => {
